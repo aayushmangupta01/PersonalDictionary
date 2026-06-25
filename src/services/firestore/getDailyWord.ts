@@ -33,6 +33,8 @@ export async function getDailyWord(): Promise<Word | null> {
 
     ...(dailyDoc.data() as Omit<Word, "id">),
 
+    source: "daily",
+
     phonetic: dailyDoc.data().phonetic ?? "",
     partOfSpeech: dailyDoc.data().partOfSpeech ?? "",
 
