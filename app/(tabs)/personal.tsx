@@ -1,4 +1,3 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 
@@ -12,7 +11,6 @@ import {
   toggleFavourite,
 } from "../../src/services/firestore/dictionary";
 
-import { router } from "expo-router";
 import { Word } from "../../src/types/word";
 
 export default function Personal() {
@@ -92,9 +90,9 @@ export default function Personal() {
         )}
       />
 
-      <Pressable style={styles.fab} onPress={() => router.push("/add-word")}>
+      {/* <Pressable style={styles.fab} onPress={() => router.push("/add-word")}>
         <Ionicons name="add" size={32} color="white" />
-      </Pressable>
+      </Pressable> */}
     </Screen>
   );
 }
