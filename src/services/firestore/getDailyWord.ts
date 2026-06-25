@@ -5,6 +5,13 @@ import { auth, db } from "../firebase/firebase";
 
 export async function getDailyWord(): Promise<Word | null> {
   const dailyDoc = await getDoc(doc(db, "todayWord", "current"));
+  const dailyData = dailyDoc.data();
+
+  if (!dailyData) {
+    return null;
+  }
+
+  const wordId = dailyData.wordId;
 
   if (!dailyDoc.exists()) {
     return null;
@@ -17,7 +24,7 @@ export async function getDailyWord(): Promise<Word | null> {
 
   if (user) {
     const dictionaryDoc = await getDoc(
-      doc(db, "users", user.uid, "dictionary", dailyDoc.id),
+      doc(db, "users", user.uid, "dictionary", wordId),
     );
 
     if (dictionaryDoc.exists()) {
@@ -29,7 +36,7 @@ export async function getDailyWord(): Promise<Word | null> {
   }
 
   return {
-    id: dailyDoc.id,
+    id: wordId,
 
     ...(dailyDoc.data() as Omit<Word, "id">),
 
