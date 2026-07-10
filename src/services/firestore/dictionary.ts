@@ -1,17 +1,19 @@
 import {
-    collection,
-    deleteDoc,
-    doc,
-    onSnapshot,
-    serverTimestamp,
-    setDoc,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  serverTimestamp,
+  setDoc,
 } from "firebase/firestore";
 
 import { Word } from "../../types/word";
 import { auth, db } from "../firebase/firebase";
 
-const dictionaryRef = () =>
-  collection(db, "users", auth.currentUser!.uid, "dictionary");
+const dictionaryRef = () => {
+  if (!auth.currentUser) throw new Error("User not authenticated");
+  return collection(db, "users", auth.currentUser.uid, "dictionary");
+};
 
 export async function saveWord(word: Word) {
   if (!auth.currentUser) return;
@@ -22,15 +24,11 @@ export async function saveWord(word: Word) {
       word: word.word,
       meaning: word.meaning,
       example: word.example,
-
       phonetic: word.phonetic ?? "",
       partOfSpeech: word.partOfSpeech ?? "",
-
       isSaved: true,
       isFavourite: word.isFavourite,
-
       source: word.source,
-
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     },
@@ -53,15 +51,11 @@ export async function toggleFavourite(word: Word) {
       word: word.word,
       meaning: word.meaning,
       example: word.example,
-
       phonetic: word.phonetic ?? "",
       partOfSpeech: word.partOfSpeech ?? "",
-
       isSaved: true,
       isFavourite: word.isFavourite,
-
       source: word.source,
-
       updatedAt: serverTimestamp(),
     },
     { merge: true },

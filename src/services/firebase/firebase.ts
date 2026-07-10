@@ -1,23 +1,27 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
-import { initializeApp } from "firebase/app";
-import { initializeAuth } from "firebase/auth";
-import { getReactNativePersistence } from "firebase/auth/react-native";
+import Constants from "expo-constants";
+import { getApp, getApps, initializeApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
+const {
+  firebaseApiKey,
+  firebaseAuthDomain,
+  firebaseProjectId,
+  firebaseStorageBucket,
+  firebaseMessagingSenderId,
+  firebaseAppId,
+} = Constants.expoConfig?.extra ?? {};
+
 const firebaseConfig = {
-  apiKey: "AIzaSyA_uNCDKjnxq6tbfyfKPlEviKq9EanMrSQ",
-  authDomain: "personal-dictionary-5333d.firebaseapp.com",
-  projectId: "personal-dictionary-5333d",
-  storageBucket: "personal-dictionary-5333d.firebasestorage.app",
-  messagingSenderId: "271729797315",
-  appId: "1:271729797315:web:e16bef808866296c795a76",
+  apiKey: firebaseApiKey,
+  authDomain: firebaseAuthDomain,
+  projectId: firebaseProjectId,
+  storageBucket: firebaseStorageBucket,
+  messagingSenderId: firebaseMessagingSenderId,
+  appId: firebaseAppId,
 };
 
-const app = initializeApp(firebaseConfig);
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
-export const auth = initializeAuth(app, {
-  persistence: getReactNativePersistence(AsyncStorage),
-});
-
+export const auth = getAuth(app);
 export const db = getFirestore(app);

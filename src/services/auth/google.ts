@@ -2,10 +2,12 @@ import {
   GoogleSignin,
   statusCodes,
 } from "@react-native-google-signin/google-signin";
+import Constants from "expo-constants";
+
+const { googleWebClientId } = Constants.expoConfig?.extra ?? {};
 
 GoogleSignin.configure({
-  webClientId:
-    "271729797315-pfeshibpiqo4stkh8n6fpjls1k4rb9ro.apps.googleusercontent.com",
+  webClientId: googleWebClientId,
   offlineAccess: true,
 });
 

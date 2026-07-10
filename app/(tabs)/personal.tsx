@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 
@@ -11,9 +12,13 @@ import {
   toggleFavourite,
 } from "../../src/services/firestore/dictionary";
 
+import { router } from "expo-router";
+import { auth } from "../../src/services/firebase/firebase";
 import { Word } from "../../src/types/word";
 
 export default function Personal() {
+  const isGuest = !auth.currentUser;
+
   const [words, setWords] = useState<Word[]>([]);
   const [selectedTab, setSelectedTab] = useState<"saved" | "favourites">(
     "saved",
@@ -21,9 +26,23 @@ export default function Personal() {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
+    if (isGuest) return;
     const unsubscribe = listenDictionary(setWords);
     return unsubscribe;
-  }, []);
+  }, [isGuest]);
+
+  if (isGuest) {
+    return (
+      <Screen>
+        <AppText variant="h2" style={styles.title}>
+          My Dictionary
+        </AppText>
+        <AppText style={{ marginTop: 12, color: "#5C5E58" }}>
+          Sign in to save words and build your personal dictionary.
+        </AppText>
+      </Screen>
+    );
+  }
 
   const filteredWords = useMemo(() => {
     return words
@@ -70,38 +89,40 @@ export default function Personal() {
         data={filteredWords}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingBottom: 120,
-        }}
+        contentContainerStyle={{ paddingBottom: 120 }}
         ListEmptyComponent={<AppText>No words found.</AppText>}
         renderItem={({ item }) => (
-          <DailyWordCard
-            item={item}
-            onToggleSave={async (word) => {
-              await removeWord(word.id);
-            }}
-            onToggleFavourite={async (word) => {
-              await toggleFavourite({
-                ...word,
-                isFavourite: !word.isFavourite,
-              });
-            }}
-          />
+          <Pressable
+            onLongPress={() =>
+              item.source === "personal" &&
+              router.push({ pathname: "/edit-word", params: { id: item.id } })
+            }
+          >
+            <DailyWordCard
+              item={item}
+              onToggleSave={async (word) => {
+                await removeWord(word.id);
+              }}
+              onToggleFavourite={async (word) => {
+                await toggleFavourite({
+                  ...word,
+                  isFavourite: !word.isFavourite,
+                });
+              }}
+            />
+          </Pressable>
         )}
       />
 
-      {/* <Pressable style={styles.fab} onPress={() => router.push("/add-word")}>
+      <Pressable style={styles.fab} onPress={() => router.push("/add-word")}>
         <Ionicons name="add" size={32} color="white" />
-      </Pressable> */}
+      </Pressable>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: {
-    marginBottom: 20,
-  },
-
+  title: { marginBottom: 20 },
   tabs: {
     flexDirection: "row",
     marginBottom: 16,
@@ -109,17 +130,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: "hidden",
   },
-
-  tab: {
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: 12,
-  },
-
-  activeTab: {
-    backgroundColor: "#E53935",
-  },
-
+  tab: { flex: 1, alignItems: "center", paddingVertical: 12 },
+  activeTab: { backgroundColor: "#E53935" },
   search: {
     backgroundColor: "white",
     borderRadius: 12,
@@ -127,7 +139,6 @@ const styles = StyleSheet.create({
     height: 50,
     marginBottom: 20,
   },
-
   fab: {
     position: "absolute",
     right: 24,
